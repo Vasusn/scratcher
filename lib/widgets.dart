@@ -309,6 +309,8 @@ class ScratcherState extends State<Scratcher> {
 
   /// Resets the scratcher state to the initial values.
   void reset({Duration? duration}) {
+    if (!mounted) return;
+
     setState(() {
       transitionDuration = duration;
       isFinished = false;
@@ -325,18 +327,24 @@ class ScratcherState extends State<Scratcher> {
     // Do not allow to scratch during transition
     if (duration != null) {
       Future.delayed(duration, () {
+        if (!mounted) return;
+
         setState(() {
           canScratch = true;
         });
       });
     }
 
-    _setCheckpoints(_renderObject!.size);
+    if (_renderObject != null && _renderObject!.hasSize) {
+      _setCheckpoints(_renderObject!.size);
+    }
     widget.onChange?.call(0);
   }
 
   /// Reveals the whole scratcher, so than only original child is displayed.
   void reveal({Duration? duration}) {
+    if (!mounted) return;
+
     setState(() {
       transitionDuration = duration;
       isFinished = true;
